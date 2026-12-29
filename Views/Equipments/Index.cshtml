@@ -1,0 +1,68 @@
+@model IEnumerable<Equipment>
+@{
+    ViewData["Title"] = "Equipment";
+}
+<div class="page-heading">
+    <div><h1>Equipment</h1><p>Manage catalog entries and track available units.</p></div>
+    <a asp-action="Create" class="btn btn-primary">+ Add equipment</a>
+</div>
+<form asp-action="Index" method="get" class="card panel p-3 mb-3">
+    <div class="filter-row">
+        <div>
+            <label for="searchString" class="form-label">Search equipment</label>
+            <input id="searchString" name="searchString" value="@ViewBag.Search" class="form-control" placeholder="Item name or asset tag" />
+        </div>
+        <div>
+            <label for="categoryId" class="form-label">Category</label>
+            <select id="categoryId" name="categoryId" asp-items="ViewBag.Categories" class="form-select"><option value="">All categories</option></select>
+        </div>
+        <div>
+            <label for="status" class="form-label">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">All statuses</option>
+                <option value="available" selected="@(ViewBag.Status == "available")">Available</option>
+                <option value="out" selected="@(ViewBag.Status == "out")">Out of stock</option>
+                <option value="repair" selected="@(ViewBag.Status == "repair")">Under repair</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn btn-primary" type="submit">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+<div class="card panel">
+    <div class="panel-heading"><h2>All equipment</h2><span class="small muted">@Model.Count() result(s)</span></div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><h3>No equipment found</h3><p>Try another search or add an equipment entry.</p><a asp-action="Create" class="btn btn-primary">Add equipment</a></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Equipment</th><th>Category</th><th>Unit cost</th><th>Stock</th><th>Condition</th><th>Actions</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    var percentage = (int)(item.AvailableStock * 100.0 / Math.Max(1, item.TotalQuantity));
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@item.Id" class="asset-name text-decoration-none">@item.ItemName</a><span class="mono">@item.AssetTag</span><div class="small muted">@item.Brand</div></td>
+                        <td>@item.Category?.Name</td>
+                        <td>₱@item.UnitCost.ToString("N2")</td>
+                        <td><div class="stock-line"><span>@item.AvailableStock / @item.TotalQuantity</span></div><div class="stock-track" aria-hidden="true"><span class="stock-fill" style="width:@percentage%"></span></div></td>
+                        <td><partial name="_EquipmentStatus" model="item" /></td>
+                        <td>
+                            <div class="action-row flex-nowrap">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">View</a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

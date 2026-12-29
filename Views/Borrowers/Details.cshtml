@@ -1,0 +1,24 @@
+@model Borrower
+@{
+    ViewData["Title"] = Model.FullName;
+}
+<div class="page-heading"><div><span class="mono">@Model.IdNumber</span><h1>@Model.FullName</h1><p>@Model.BorrowRecords.Count record(s) · @Model.BorrowRecords.Count(r => !r.IsReturned) active</p></div><div class="action-row"><a asp-action="Index" class="btn btn-outline-secondary">Back</a><a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit borrower</a></div></div>
+<div class="card panel">
+    <div class="panel-heading"><h2>Borrowing history</h2></div>
+    @if (!Model.BorrowRecords.Any())
+    {
+        <div class="empty-state"><h3>No borrowing history</h3></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>Equipment</th><th>Quantity</th><th>Borrow date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            @foreach (var record in Model.BorrowRecords.OrderByDescending(r => r.Id))
+            {
+                <tr><td>@record.Equipment?.ItemName</td><td>@record.Quantity</td><td>@record.BorrowDate.ToString("MMM dd, yyyy")</td><td><span class="badge status-badge @(record.IsReturned ? "status-good" : "status-warn")">@(record.IsReturned ? "Returned" : "Borrowed")</span></td><td><a asp-controller="BorrowRecords" asp-action="Details" asp-route-id="@record.Id" class="btn btn-sm btn-outline-secondary">View record</a></td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div>

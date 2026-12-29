@@ -1,0 +1,12 @@
+@model Category
+@{
+    ViewData["Title"] = "Delete category";
+}
+<div class="page-heading"><div><h1>Delete category</h1><p>Remove an unused category.</p></div></div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="card panel form-panel">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <h2 class="mb-2">@Model.Name</h2><p>@Model.Equipments.Count assigned equipment type(s). Categories with equipment cannot be deleted.</p>
+        <div class="action-row mt-4"><button type="submit" class="btn btn-danger">Delete category</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+    </div>
+</form>

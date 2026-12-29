@@ -1,0 +1,57 @@
+@model Equipment
+@{
+    ViewData["Title"] = Model.ItemName;
+}
+<div class="page-heading">
+    <div><span class="mono">@Model.AssetTag</span><h1 class="mt-1">@Model.ItemName</h1><p>@Model.Brand · @Model.Category?.Name</p></div>
+    <div class="action-row">
+        <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
+        @if (Model.IsOperational && Model.AvailableStock > 0)
+        {
+            <a asp-controller="BorrowRecords" asp-action="Create" asp-route-equipmentId="@Model.Id" class="btn btn-primary">Borrow equipment</a>
+        }
+    </div>
+</div>
+<div class="stat-grid">
+    <div class="card stat-card accent"><span class="stat-label">Available stock</span><strong class="stat-value">@Model.AvailableStock</strong></div>
+    <div class="card stat-card"><span class="stat-label">Total quantity</span><strong class="stat-value">@Model.TotalQuantity</strong></div>
+    <div class="card stat-card"><span class="stat-label">Borrowed units</span><strong class="stat-value">@(Model.TotalQuantity - Model.AvailableStock)</strong></div>
+    <div class="card stat-card"><span class="stat-label">Condition</span><div class="mt-3"><partial name="_EquipmentStatus" model="Model" /></div></div>
+</div>
+<div class="card panel mb-4">
+    <div class="panel-heading"><h2>Asset information</h2></div>
+    <div class="panel-body">
+        <dl class="detail-grid">
+            <div><dt>Asset tag</dt><dd>@Model.AssetTag</dd></div>
+            <div><dt>Item name</dt><dd>@Model.ItemName</dd></div>
+            <div><dt>Brand</dt><dd>@Model.Brand</dd></div>
+            <div><dt>Category</dt><dd>@Model.Category?.Name</dd></div>
+            <div><dt>Unit cost</dt><dd>₱@Model.UnitCost.ToString("N2")</dd></div>
+            <div><dt>Date acquired</dt><dd>@Model.DateAcquired.ToString("MMM dd, yyyy")</dd></div>
+        </dl>
+    </div>
+</div>
+<div class="card panel">
+    <div class="panel-heading"><h2>Borrowing history</h2><span class="small muted">@Model.BorrowRecords.Count record(s)</span></div>
+    @if (Model.BorrowRecords.Count == 0)
+    {
+        <div class="empty-state"><h3>No borrowing history</h3></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>Borrower</th><th>Quantity</th><th>Date</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var record in Model.BorrowRecords.OrderByDescending(r => r.Id))
+            {
+                <tr>
+                    <td>@record.Borrower?.FullName</td><td>@record.Quantity</td><td>@record.BorrowDate.ToString("MMM dd, yyyy")</td>
+                    <td><span class="badge status-badge @(record.IsReturned ? "status-good" : "status-warn")">@(record.IsReturned ? "Returned" : "Borrowed")</span></td>
+                    <td><a asp-controller="BorrowRecords" asp-action="Details" asp-route-id="@record.Id" class="btn btn-sm btn-outline-secondary">View record</a></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div>

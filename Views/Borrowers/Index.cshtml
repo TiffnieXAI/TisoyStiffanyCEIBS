@@ -1,0 +1,25 @@
+@model IEnumerable<Borrower>
+@{
+    ViewData["Title"] = "Borrowers";
+}
+<div class="page-heading"><div><h1>Borrowers</h1><p>Register people who can borrow campus equipment.</p></div><a asp-action="Create" class="btn btn-primary">+ Add borrower</a></div>
+<form asp-action="Index" method="get" class="card panel p-3 mb-3"><div class="filter-row simple"><div><label for="searchString" class="form-label">Search borrowers</label><input id="searchString" name="searchString" value="@ViewBag.Search" class="form-control" placeholder="Full name or ID number" /></div><div class="filter-actions"><button type="submit" class="btn btn-primary">Search</button><a asp-action="Index" class="btn btn-outline-secondary">Reset</a></div></div></form>
+<div class="card panel">
+    <div class="panel-heading"><h2>Registered borrowers</h2><span class="small muted">@Model.Count() result(s)</span></div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><h3>No borrowers found</h3><p>Register a borrower before recording an equipment loan.</p><a asp-action="Create" class="btn btn-primary">Register borrower</a></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>Full name</th><th>ID number</th><th>Active loans</th><th>Actions</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr><td><a asp-action="Details" asp-route-id="@item.Id" class="asset-name text-decoration-none">@item.FullName</a></td><td><span class="mono">@item.IdNumber</span></td><td>@item.BorrowRecords.Count(r => !r.IsReturned)</td><td><div class="action-row"><a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">View</a><a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a><a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a></div></td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div>

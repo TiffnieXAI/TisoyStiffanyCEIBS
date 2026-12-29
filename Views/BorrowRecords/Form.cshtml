@@ -1,0 +1,57 @@
+@model BorrowRecord
+@{
+    var action = Model.Id == 0 ? "Create" : "Edit";
+    ViewData["Title"] = Model.Id == 0 ? "New borrowing" : "Edit borrowing";
+}
+<div class="page-heading"><div><h1>@ViewData["Title"]</h1><p>Choose a borrower, equipment and quantity.</p></div><a asp-action="Index" class="btn btn-outline-secondary">Back to ledger</a></div>
+<form asp-action="@action" asp-route-id="@(Model.Id == 0 ? (int?)null : Model.Id)" method="post" class="card panel form-panel">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        @if (Model.IsReturned)
+        {
+            <div class="alert alert-success">This loan has been returned. Equipment and quantity are locked.</div>
+        }
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="BorrowerId" class="form-label"></label>
+                <select asp-for="BorrowerId" asp-items="ViewBag.Borrowers" class="form-select" required><option value="">Select a borrower</option></select>
+                <span asp-validation-for="BorrowerId"></span>
+                <a asp-controller="Borrowers" asp-action="Create" class="small muted">Register a new borrower</a>
+            </div>
+            <div class="col-12">
+                <label asp-for="EquipmentId" class="form-label"></label>
+                @if (Model.IsReturned)
+                {
+                    <select asp-for="EquipmentId" asp-items="ViewBag.Equipments" class="form-select" disabled></select>
+                }
+                else
+                {
+                    <select asp-for="EquipmentId" asp-items="ViewBag.Equipments" class="form-select" required><option value="">Select equipment</option></select>
+                }
+                <span asp-validation-for="EquipmentId"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Quantity" class="form-label"></label>
+                @if (Model.IsReturned)
+                {
+                    <input asp-for="Quantity" type="number" class="form-control" readonly />
+                }
+                else
+                {
+                    <input asp-for="Quantity" type="number" min="1" max="500" class="form-control" required />
+                }
+                <span asp-validation-for="Quantity"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="BorrowDate" class="form-label"></label>
+                <input asp-for="BorrowDate" type="date" class="form-control" required />
+                <span asp-validation-for="BorrowDate"></span>
+            </div>
+        </div>
+        @if (!Model.IsReturned)
+        {
+            <p class="small muted mt-3 mb-0">Available stock adjusts automatically when this borrowing is saved.</p>
+        }
+        <div class="action-row mt-4"><button type="submit" class="btn btn-primary">@(Model.Id == 0 ? "Confirm borrowing" : "Save changes")</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+    </div>
+</form>

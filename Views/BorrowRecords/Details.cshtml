@@ -1,0 +1,28 @@
+@model BorrowRecord
+@{
+    ViewData["Title"] = "Borrowing details";
+}
+<div class="page-heading">
+    <div><span class="mono">Record #@Model.Id</span><h1>Borrowing details</h1><p>@Model.Equipment?.ItemName</p></div>
+    <div class="action-row">
+        <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
+        @if (!Model.IsReturned)
+        {
+            <a asp-action="Return" asp-route-id="@Model.Id" class="btn btn-primary">Return item</a>
+        }
+    </div>
+</div>
+<div class="card panel">
+    <div class="panel-heading"><h2>Loan information</h2><span class="badge status-badge @(Model.IsReturned ? "status-good" : "status-warn")">@(Model.IsReturned ? "Returned" : "Borrowed")</span></div>
+    <div class="panel-body">
+        <dl class="detail-grid">
+            <div><dt>Borrower</dt><dd>@Model.Borrower?.FullName</dd></div>
+            <div><dt>Borrower ID</dt><dd>@Model.Borrower?.IdNumber</dd></div>
+            <div><dt>Equipment</dt><dd>@Model.Equipment?.ItemName</dd></div>
+            <div><dt>Asset tag</dt><dd>@Model.Equipment?.AssetTag</dd></div>
+            <div><dt>Quantity</dt><dd>@Model.Quantity</dd></div>
+            <div><dt>Borrow date</dt><dd>@Model.BorrowDate.ToString("MMM dd, yyyy")</dd></div>
+        </dl>
+    </div>
+</div>
