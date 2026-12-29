@@ -1,0 +1,24 @@
+@model Category
+@{
+    ViewData["Title"] = Model.Name;
+}
+<div class="page-heading"><div><h1>@Model.Name</h1><p>@Model.Equipments.Count equipment type(s)</p></div><div class="action-row"><a asp-action="Index" class="btn btn-outline-secondary">Back</a><a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit category</a></div></div>
+<div class="card panel">
+    <div class="panel-heading"><h2>Assigned equipment</h2></div>
+    @if (!Model.Equipments.Any())
+    {
+        <div class="empty-state"><h3>No assigned equipment</h3></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>Equipment</th><th>Brand</th><th>Available stock</th><th>Condition</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model.Equipments.OrderBy(e => e.ItemName))
+            {
+                <tr><td><a asp-controller="Equipments" asp-action="Details" asp-route-id="@item.Id" class="asset-name text-decoration-none">@item.ItemName</a><span class="mono">@item.AssetTag</span></td><td>@item.Brand</td><td>@item.AvailableStock / @item.TotalQuantity</td><td><partial name="_EquipmentStatus" model="item" /></td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div>

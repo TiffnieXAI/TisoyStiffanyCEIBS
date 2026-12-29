@@ -1,4 +1,101 @@
+@model InventoryMvcApp.ViewModels.DashboardViewModel
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Overview";
 }
-<h1>Welcome to InventoryMvcApp</h1>
+<div class="page-heading">
+    <div>
+        <h1>Inventory overview</h1>
+        <p>Track campus equipment, stock and borrowing activity.</p>
+    </div>
+    <div class="action-row">
+        <a asp-controller="Equipments" asp-action="Create" class="btn btn-outline-secondary">Add equipment</a>
+        <a asp-controller="BorrowRecords" asp-action="Create" class="btn btn-primary">New borrowing</a>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="card stat-card">
+        <span class="stat-label">Equipment types</span>
+        <strong class="stat-value">@Model.EquipmentTypes</strong>
+        <span class="small muted">@Model.TotalQuantity total units</span>
+    </div>
+    <div class="card stat-card accent">
+        <span class="stat-label">Available stock</span>
+        <strong class="stat-value">@Model.AvailableStock</strong>
+        <span class="small muted">Units not currently on loan</span>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Borrowed units</span>
+        <strong class="stat-value">@Model.BorrowedUnits</strong>
+        <span class="small muted">Awaiting return</span>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Under repair</span>
+        <strong class="stat-value">@Model.UnderRepair</strong>
+        <span class="small muted">Equipment types</span>
+    </div>
+</div>
+
+@if (Model.EquipmentTypes == 0)
+{
+    <section class="card panel p-4 mb-4">
+        <h2 class="mb-2">Set up your inventory</h2>
+        <p class="muted">Your database is empty. Create a category, add equipment and register a borrower to begin.</p>
+        <div class="quick-links">
+            <a asp-controller="Categories" asp-action="Create" class="btn btn-primary">Create category</a>
+            <a asp-controller="Equipments" asp-action="Create" class="btn btn-outline-secondary">Add equipment</a>
+            <a asp-controller="Borrowers" asp-action="Create" class="btn btn-outline-secondary">Add borrower</a>
+        </div>
+    </section>
+}
+
+<div class="dashboard-grid">
+    <section class="card panel">
+        <div class="panel-heading">
+            <h2>Recent borrowing</h2>
+            <a asp-controller="BorrowRecords" asp-action="Index" class="btn btn-sm btn-outline-secondary">View ledger</a>
+        </div>
+        @if (Model.RecentRecords.Count == 0)
+        {
+            <div class="empty-state"><h3>No borrowing records</h3><p class="mb-0">New loans will appear here.</p></div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Equipment / borrower</th><th>Units</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach (var record in Model.RecentRecords)
+                    {
+                        <tr>
+                            <td><a asp-controller="BorrowRecords" asp-action="Details" asp-route-id="@record.Id" class="asset-name text-decoration-none">@record.Equipment?.ItemName</a><span class="small muted">@record.Borrower?.FullName</span></td>
+                            <td>@record.Quantity</td>
+                            <td><span class="badge status-badge @(record.IsReturned ? "status-good" : "status-warn")">@(record.IsReturned ? "Returned" : "Borrowed")</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+    <section class="card panel">
+        <div class="panel-heading">
+            <h2>Low stock</h2>
+            <a asp-controller="Equipments" asp-action="Index" class="btn btn-sm btn-outline-secondary">Inventory</a>
+        </div>
+        @if (Model.LowStock.Count == 0)
+        {
+            <div class="empty-state"><h3>No low-stock equipment</h3><p class="mb-0">Equipment with two units or fewer will appear here.</p></div>
+        }
+        else
+        {
+            @foreach (var item in Model.LowStock)
+            {
+                <div class="list-row">
+                    <div><a asp-controller="Equipments" asp-action="Details" asp-route-id="@item.Id" class="asset-name text-decoration-none">@item.ItemName</a><span class="mono">@item.AssetTag</span></div>
+                    <span class="badge status-badge @(item.AvailableStock == 0 ? "status-bad" : "status-warn")">@item.AvailableStock left</span>
+                </div>
+            }
+        }
+    </section>
+</div>

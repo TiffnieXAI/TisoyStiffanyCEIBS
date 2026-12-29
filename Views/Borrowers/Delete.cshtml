@@ -1,0 +1,12 @@
+@model Borrower
+@{
+    ViewData["Title"] = "Delete borrower";
+}
+<div class="page-heading"><div><h1>Delete borrower</h1><p>Remove an unused borrower profile.</p></div></div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="card panel form-panel">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <h2 class="mb-2">@Model.FullName</h2><p class="mono">@Model.IdNumber</p><p>Borrowers with borrowing records cannot be deleted.</p>
+        <div class="action-row mt-4"><button type="submit" class="btn btn-danger">Delete borrower</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+    </div>
+</form>

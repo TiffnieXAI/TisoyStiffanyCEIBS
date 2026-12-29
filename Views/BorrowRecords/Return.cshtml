@@ -1,0 +1,26 @@
+@model BorrowRecord
+@{
+    ViewData["Title"] = "Return equipment";
+}
+<div class="page-heading"><div><h1>Return equipment</h1><p>Confirm the return to restore stock.</p></div></div>
+<form asp-action="Return" asp-route-id="@Model.Id" method="post" class="card panel form-panel">
+    <div class="card-body">
+        <div class="mb-4"><span class="mono">Record #@Model.Id</span><h2 class="mt-1">@Model.Equipment?.ItemName</h2><p class="muted mb-0">Borrowed by @Model.Borrower?.FullName</p></div>
+        <dl class="detail-grid">
+            <div><dt>Returning units</dt><dd>@Model.Quantity</dd></div>
+            <div><dt>Current stock</dt><dd>@Model.Equipment?.AvailableStock</dd></div>
+            <div><dt>Stock after return</dt><dd>@(Model.Equipment == null ? 0 : Model.Equipment.AvailableStock + (Model.IsReturned ? 0 : Model.Quantity))</dd></div>
+        </dl>
+        @if (Model.IsReturned)
+        {
+            <div class="alert alert-warning">This equipment has already been returned.</div>
+        }
+        <div class="action-row mt-4">
+            @if (!Model.IsReturned)
+            {
+                <button class="btn btn-primary" type="submit">Confirm return</button>
+            }
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to ledger</a>
+        </div>
+    </div>
+</form>

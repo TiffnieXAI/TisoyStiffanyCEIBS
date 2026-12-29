@@ -1,0 +1,25 @@
+@model IEnumerable<Category>
+@{
+    ViewData["Title"] = "Categories";
+}
+<div class="page-heading"><div><h1>Categories</h1><p>Organize equipment by category.</p></div><a asp-action="Create" class="btn btn-primary">+ Add category</a></div>
+<form asp-action="Index" method="get" class="card panel p-3 mb-3"><div class="filter-row simple"><div><label for="searchString" class="form-label">Search categories</label><input id="searchString" name="searchString" value="@ViewBag.Search" class="form-control" placeholder="Category name" /></div><div class="filter-actions"><button class="btn btn-primary" type="submit">Search</button><a asp-action="Index" class="btn btn-outline-secondary">Reset</a></div></div></form>
+<div class="card panel">
+    <div class="panel-heading"><h2>All categories</h2><span class="small muted">@Model.Count() result(s)</span></div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><h3>No categories found</h3><p>Create a category before adding equipment.</p><a asp-action="Create" class="btn btn-primary">Create category</a></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>Category</th><th>Equipment types</th><th>Actions</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr><td><a asp-action="Details" asp-route-id="@item.Id" class="asset-name text-decoration-none">@item.Name</a></td><td>@item.Equipments.Count</td><td><div class="action-row"><a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">View</a><a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a><a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a></div></td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div>

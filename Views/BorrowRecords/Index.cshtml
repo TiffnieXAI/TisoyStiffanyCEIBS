@@ -1,0 +1,56 @@
+@model IEnumerable<BorrowRecord>
+@{
+    ViewData["Title"] = "Borrowing ledger";
+}
+<div class="page-heading">
+    <div><h1>Borrowing ledger</h1><p>Record loans and restore stock when equipment is returned.</p></div>
+    <a asp-action="Create" class="btn btn-primary">+ New borrowing</a>
+</div>
+<form asp-action="Index" method="get" class="card panel p-3 mb-3">
+    <div class="filter-row short">
+        <div><label for="searchString" class="form-label">Search records</label><input id="searchString" name="searchString" value="@ViewBag.Search" class="form-control" placeholder="Equipment or borrower" /></div>
+        <div>
+            <label for="status" class="form-label">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">All records</option>
+                <option value="active" selected="@(ViewBag.Status == "active")">Borrowed</option>
+                <option value="returned" selected="@(ViewBag.Status == "returned")">Returned</option>
+            </select>
+        </div>
+        <div class="filter-actions"><button type="submit" class="btn btn-primary">Filter</button><a asp-action="Index" class="btn btn-outline-secondary">Reset</a></div>
+    </div>
+</form>
+<div class="card panel">
+    <div class="panel-heading"><h2>Borrowing records</h2><span class="small muted">@Model.Count() result(s)</span></div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><h3>No records found</h3><p>Record a new equipment loan to get started.</p><a asp-action="Create" class="btn btn-primary">New borrowing</a></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>Record</th><th>Equipment</th><th>Borrower</th><th>Quantity</th><th>Borrow date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            @foreach (var record in Model)
+            {
+                <tr>
+                    <td><span class="mono">#@record.Id</span></td>
+                    <td><a asp-controller="Equipments" asp-action="Details" asp-route-id="@record.EquipmentId" class="asset-name text-decoration-none">@record.Equipment?.ItemName</a><span class="mono">@record.Equipment?.AssetTag</span></td>
+                    <td><span class="asset-name">@record.Borrower?.FullName</span><span class="mono">@record.Borrower?.IdNumber</span></td>
+                    <td>@record.Quantity</td><td>@record.BorrowDate.ToString("MMM dd, yyyy")</td>
+                    <td><span class="badge status-badge @(record.IsReturned ? "status-good" : "status-warn")">@(record.IsReturned ? "Returned" : "Borrowed")</span></td>
+                    <td><div class="action-row flex-nowrap">
+                        @if (!record.IsReturned)
+                        {
+                            <a asp-action="Return" asp-route-id="@record.Id" class="btn btn-sm btn-primary">Return</a>
+                        }
+                        <a asp-action="Details" asp-route-id="@record.Id" class="btn btn-sm btn-outline-secondary">View</a>
+                        <a asp-action="Edit" asp-route-id="@record.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@record.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</div>

@@ -1,0 +1,13 @@
+@model Equipment
+@if (!Model.IsOperational)
+{
+    <span class="badge status-badge status-warn">Under repair</span>
+}
+else if (Model.AvailableStock == 0)
+{
+    <span class="badge status-badge status-bad">Out of stock</span>
+}
+else
+{
+    <span class="badge status-badge status-good">Available</span>
+}

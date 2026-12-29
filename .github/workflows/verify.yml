@@ -1,0 +1,51 @@
+name: Verify CampusVault
+
+on:
+  push:
+    branches: [main, TisoyStiffany]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - name: Start application
+        run: |
+          dotnet run --no-build -c Release --urls http://127.0.0.1:5081 > application.log 2>&1 &
+          echo $! > application.pid
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:5081/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat application.log
+          exit 1
+      - name: Verify MVC features
+        run: python tests/smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campusvault-verification
+          path: |
+            screenshots/
+            application.log
+          if-no-files-found: warn
+      - name: Stop application
+        if: always()
+        run: |
+          if [ -f application.pid ]; then kill "$(cat application.pid)" || true; fi
